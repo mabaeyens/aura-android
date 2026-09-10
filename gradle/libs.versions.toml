@@ -29,11 +29,12 @@ work = "2.10.1"
 # the Glance widget renders to RemoteViews and can't animate, so it keeps the static vector drawables. 6.7.1
 # is current and works on the pinned Compose stack (BOM 2025.10.01). See ui/AnimatedConditionGlyph.kt.
 lottie = "6.7.1"
-# Google Play Billing: the tip jar's three consumable in-app products (Propina). 7.1.1 is a current stable
-# release that satisfies Google's "Billing Library 7+" requirement for Play updates, and its API (ProductDetails,
-# queryProductDetailsAsync, the KTX suspend helpers) matches the documented billing samples. It needs compileSdk
-# 35+, and the pinned stack is on 36, so no version bump is required. See ui/tipjar/TipJarViewModel.kt.
-billing = "7.1.1"
+# Google Play Billing: the tip jar's three consumable in-app products (Propina). Play Console requires 8.0.0+
+# as of late 2026 to use current monetization features (see developer.android.com/google/play/billing/deprecation-faq);
+# 8.0.0's API (ProductDetails, queryProductDetailsAsync, the KTX suspend helpers) is unchanged from 7.x for the
+# tip jar's usage. It needs compileSdk 35+, and the pinned stack is on 36, so no version bump is required there.
+# See ui/tipjar/TipJarViewModel.kt.
+billing = "8.0.0"
 junit = "4.13.2"
 
 [libraries]

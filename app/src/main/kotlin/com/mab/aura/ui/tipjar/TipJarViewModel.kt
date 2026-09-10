@@ -2,6 +2,7 @@ package com.mab.aura.ui.tipjar
 
 import android.app.Activity
 import android.app.Application
+import android.util.Log
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -82,7 +83,10 @@ class TipJarViewModel(app: Application) : AndroidViewModel(app) {
             BillingResponseCode.OK -> purchases?.forEach(::handlePurchase)
             // The user backed out of the Play sheet: quietly return to Ready, no error, matching iOS.
             BillingResponseCode.USER_CANCELED -> setPurchase(PurchaseState.Ready)
-            else -> setPurchase(PurchaseState.Failed(string(R.string.tipjar_error_failed)))
+            else -> {
+                Log.w(TAG, "purchasesListener failed: code=${result.responseCode} debugMessage=${result.debugMessage}")
+                setPurchase(PurchaseState.Failed(string(R.string.tipjar_error_failed)))
+            }
         }
     }
 
@@ -117,11 +121,13 @@ class TipJarViewModel(app: Application) : AndroidViewModel(app) {
                         reconcile()
                     }
                 } else {
+                    Log.w(TAG, "onBillingSetupFinished failed: code=${result.responseCode} debugMessage=${result.debugMessage}")
                     _state.update { it.copy(load = LoadState.Failed) }
                 }
             }
 
             override fun onBillingServiceDisconnected() {
+                Log.w(TAG, "onBillingServiceDisconnected")
                 _state.update { it.copy(load = LoadState.Failed) }
             }
         })
@@ -139,6 +145,11 @@ class TipJarViewModel(app: Application) : AndroidViewModel(app) {
         val result = billing.queryProductDetails(params)
         val list = result.productDetailsList
         if (result.billingResult.responseCode != BillingResponseCode.OK || list.isNullOrEmpty()) {
+            Log.w(
+                TAG,
+                "queryProductDetails failed: code=${result.billingResult.responseCode} " +
+                    "debugMessage=${result.billingResult.debugMessage} productCount=${list?.size ?: 0}",
+            )
             _state.update { it.copy(load = LoadState.Failed) }
             return
         }
@@ -169,6 +180,7 @@ class TipJarViewModel(app: Application) : AndroidViewModel(app) {
         // A non-OK code here means the sheet never opened (e.g. billing unavailable). A cancel isn't reported
         // here, it arrives later through the listener, so any non-OK response is a genuine failure.
         if (launch.responseCode != BillingResponseCode.OK) {
+            Log.w(TAG, "launchBillingFlow failed: code=${launch.responseCode} debugMessage=${launch.debugMessage}")
             setPurchase(PurchaseState.Failed(string(R.string.tipjar_error_failed)))
         }
     }
@@ -212,9 +224,14 @@ class TipJarViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     companion object {
-        // Play in-app product IDs. Play requires lowercase (letters, digits, _, .), so these can't reuse the
-        // iOS StoreKit ids (com.mab.Aura.tip.small, capital A). Registered in Play Console; see
-        // notes/play-listing.md. This order is only a fallback; the UI sorts by real price ascending.
-        private val PRODUCT_IDS = listOf("tip_small", "tip_medium", "tip_large")
+        private const val TAG = "TipJarBilling"
+
+        // Play in-app product IDs, exactly as created in Play Console (see notes/play-listing.md). Play
+        // requires lowercase (letters, digits, _, .), so these can't reuse the iOS StoreKit ids
+        // (com.mab.Aura.tip.small, capital A). The large tip's id reads "aura_large_tip", not
+        // "aura_tip_large" like the other two: a naming slip made when the product was created in Console,
+        // where product ids are permanent once set, so the mismatched word order has to be matched here
+        // instead. This order is only a fallback; the UI sorts by real price ascending.
+        private val PRODUCT_IDS = listOf("aura_tip_small", "aura_tip_medium", "aura_large_tip")
     }
 }

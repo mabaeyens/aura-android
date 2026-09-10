@@ -2,6 +2,12 @@
 
 Notable changes to aura-android, newest first.
 
+## [1.3.1] - 2026-09-10
+
+A fix for the tip jar, which shipped in 1.3.0 unable to load any tips.
+
+- Fixed the tip jar always showing "couldn't load the tips" with no way to tip: the product ids the app queried never matched the ones actually created in Play Console.
+
 ## [1.3.0] - 2026-09-10
 
 A tip jar and clearer AEMET key troubleshooting.

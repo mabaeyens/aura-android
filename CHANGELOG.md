@@ -2,6 +2,15 @@
 
 Notable changes to aura-android, newest first.
 
+## [1.3.0] - 2026-09-10
+
+A tip jar and clearer AEMET key troubleshooting.
+
+- New optional tip jar (Propina): three voluntary one-time tips through Google Play Billing, reachable from the hero menu, matching the iOS tip jar.
+- New "Verify key" check in Settings that tells you whether your AEMET key actually works, with a single cheap probe request instead of guessing.
+- A rejected AEMET key now shows a clear "invalid key" message instead of the generic network error, and pasting a key strips any internal whitespace so a line-wrapped key from an email client no longer gets corrupted on save.
+- Clamped the national forecast sheet title and shrunk the hero warning label, matching the iOS layout.
+
 ## [1.2.0] - 2026-08-30
 
 More of the iOS cards ported across, plus a couple of clarity and rate-limit fixes.

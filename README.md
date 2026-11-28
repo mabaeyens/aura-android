@@ -2,7 +2,7 @@
 
 Aura is my personal weather app for Spain, powered by AEMET OpenData. This repository is the Android port: phone-only, native Kotlin and Jetpack Compose. The iOS/watchOS original lives in a separate repository, `aura-apps`, and the full porting plan (why every choice was made, since I am new to Android) is written up there in `specs/android-port.md`.
 
-The port is feature-complete on the phone. The current version is 1.1.1, prepared for Google Play internal testing (see `CHANGELOG.md`).
+The port is feature-complete on the phone. The current version is 1.3.1, in closed testing on Google Play and not public yet: Google requires a minimum number of testers for 14 days before an app can go public. To join, [open an issue](https://github.com/mabaeyens/aura-android/issues) asking for access (see `CHANGELOG.md`).
 
 ## What the app does
 
